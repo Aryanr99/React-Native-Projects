@@ -26,6 +26,7 @@ useEffect(() => {
   const timeOutId = setTimeout(async () => {
     if (searchQuery.trim()) {
       await loadMovies();
+      
     } else {
       reset();
     }
@@ -34,6 +35,11 @@ useEffect(() => {
   return () => clearTimeout(timeOutId);
 }, [searchQuery]);
 
+useEffect(() => {
+if(movies?.length>0 && movies?.[0]){
+   updateSearchCount(searchQuery,movies[0])
+}
+},[movies])
 // Update search count after receiving movie results
 useEffect(() => {
   if (movies && movies.length > 0 && searchQuery.trim()) {

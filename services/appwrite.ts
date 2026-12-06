@@ -6,6 +6,8 @@ const COLLECTION_ID = process.env.EXPO_PUBLIC_APPWRITE_COLLECTION_ID!;
 console.log('PROJECT ID:', process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID);
 console.log('DATABASE ID:', process.env.EXPO_PUBLIC_APPWRITE_DATABASE_ID);
 console.log('COLLECTION ID:', process.env.EXPO_PUBLIC_APPWRITE_COLLECTION_ID);
+
+
 const client = new Client()
     .setEndpoint('https://sgp.cloud.appwrite.io/v1')
     .setProject(process.env.EXPO_PUBLIC_APPWRITE_PROJECT_ID!)
@@ -44,14 +46,28 @@ export const updateSearchCount = async (query: string, movie: Movie) => {
                 }
             )
         }
-    } catch(error){
+    } catch (error) {
         console.log(error);
         throw error;
-        
+
     }
 
     //check if a record of that search has already been stored
     //if a document is found increment the searchCount field.
     //If no document if found  
     //Create a new document in Appwrite database => 1
+}
+
+export const getTrendingMovies = async() : Promise<TrendingMovie[] | undefined> => {
+    try {
+  const result = await database.listDocuments(DATABASE_ID,COLLECTION_ID,[
+    Query.limit(5),
+    Query.orderDesc('count'),
+  ])
+  return result.documents as unknown as TrendingMovie[];
+    }catch (error){
+        console.log(error);
+        return undefined;
+    }
+
 }
