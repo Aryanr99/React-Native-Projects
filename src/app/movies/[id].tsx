@@ -1,16 +1,20 @@
-import { useLocalSearchParams } from 'expo-router';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { icons } from '../../../constants/icons';
 import { fetchMovieDetails } from '../../../services/api';
 import useFetch from '../../../services/useFetch';
 
 interface MovieInfoProps {
   label: string;
-  value?: string | number |null;
+  value?: string | number | null;
 }
 
-const MovieInfo = ({label,value}: MovieInfoProps) => (
+const MovieInfo = ({ label, value }: MovieInfoProps) => (
   <View className='flex-col justify-center items-start mt-5'>
+    <Text className='text-light-200 font-normal text-sm'>
+      {label}
+    </Text>
+    <Text className='font-bold text-sm text-light-100 mt-2'>{value || 'N/A'}</Text>
 
   </View>
 
@@ -38,8 +42,21 @@ const MovieDetails = () => {
             <Text className='text-white font-bold text-sm'>{Math.round(movie?.vote_average ?? 0)}/10</Text>
             <Text className='text-light-200 text-sm'>{movie?.vote_count} votes</Text>
           </View>
+          <MovieInfo label='Overview' value={movie?.overview} />
+          <MovieInfo label='Genres' value={movie?.genres?.map((g) => g.name).join(' - ') || 'N/A'} />
+          <View className='flex-row flex justify-between w-1/2'>
+            <MovieInfo label='Budget' value={`$${movie?.budget / 1_000_000} million`} />
+            <MovieInfo label='Revenue' value={`${Math.round(movie?.revenue) / 1_000_000}`} />
+          </View>
+          <MovieInfo label='Production Companies' value={movie?.production_companies.map((c) => c.name).join(' - ') || 'N/A'} />
+
         </View>
       </ScrollView>
+      <TouchableOpacity className='absolute bottom-5 left-0 right-0 mx-5 bg-accent rounded-lg py-3.5 flex flex-row items-center justify-center z-50' onPress={router.back}>
+        <Image source={icons.arrow} className='size-5 mr-1 mt-0.5 rotate-180' tintColor='#fff'></Image>
+        <Text className='text-white font-semibold text-balance'>Go Back</Text>
+
+      </TouchableOpacity>
     </View>
   )
 }
